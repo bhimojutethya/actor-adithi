@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Adithi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* Admin dashboard for the portfolio: same night palette and gradient as the site, calm and dense for editing. */
+:root{color-scheme:dark;--bg:#0a0410;--panel:#140b1c;--panel2:#1c1126;--line:rgba(255,255,255,.1);--ink:#fff7f2;--mute:#b8a9bd;
+--grad:linear-gradient(120deg,#ffc21a,#ff6a1a 25%,#ff2d55 48%,#d83bd0 68%,#6a3cff 85%,#2f5bff);--ok:#19c26b;--bad:#ff4d6d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #ffc21a;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:500;text-decoration:none;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.pri{background:var(--grad);border:0;color:#fff;font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.danger{color:#ffb3c1;border-color:rgba(255,77,109,.35)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.icon{width:36px;padding:0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;position:relative;overflow:hidden}
+.login:before{content:"";position:absolute;width:900px;height:900px;left:-300px;bottom:-400px;border-radius:50%;background:radial-gradient(circle,#ff6a1a,#ff2d55 35%,transparent 65%);filter:blur(80px);opacity:.55}
+.login:after{content:"";position:absolute;width:700px;height:700px;right:-250px;top:-300px;border-radius:50%;background:radial-gradient(circle,#6a3cff,#2f5bff 40%,transparent 65%);filter:blur(80px);opacity:.5}
+.lcard{position:relative;z-index:1;width:min(420px,100%);padding:36px;border-radius:28px;background:rgba(20,11,28,.75);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 40px 80px -30px #000}
+.lcard h1{margin:0 0 4px;font-size:30px;letter-spacing:-.02em}
+.lcard p{margin:0 0 24px;color:var(--mute)}
+.f{display:grid;gap:6px;margin-bottom:16px}
+.f label{font-size:13px;color:var(--mute);font-weight:500}
+.f .hint{font-size:12px;color:var(--mute);opacity:.85}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],input[type=tel],textarea,select{width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{border-color:rgba(255,194,26,.6);outline:none}
+.err{color:#ffb3c1;font-size:14px;min-height:20px;margin:4px 0 10px}
+.linkbtn{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:14px}
+
+/* app shell */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 18px;font-weight:700;font-size:18px}
+.brand i{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-style:italic;font-family:"Instrument Serif",serif;font-size:22px;font-weight:400}
+.navg{font-size:11px;color:var(--mute);padding:14px 12px 6px;font-weight:600}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--mute);font-weight:500}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav a.on{color:#fff;background:rgba(255,255,255,.1)}
+.nav a .ct{margin-left:auto;font-size:12px;opacity:.7}
+.side-foot{margin-top:auto;padding:14px 10px 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13px;color:var(--mute)}
+main{padding:28px clamp(16px,3vw,40px) 80px;max-width:1100px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:24px}
+.top h2{margin:0;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;margin-right:auto}
+.top p{width:100%;margin:0;color:var(--mute)}
+.mtoggle{display:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.4vw,28px)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.grid2 .full{grid-column:1/-1}
+.savebar{position:sticky;bottom:0;margin-top:18px;padding:14px 0;display:flex;gap:10px;justify-content:flex-end;background:linear-gradient(transparent,var(--bg) 40%)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.stat{padding:20px;border-radius:20px;background:var(--panel);border:1px solid var(--line);text-decoration:none;display:block}
+.stat:hover{border-color:rgba(255,255,255,.25)}
+.stat b{display:block;font-size:34px;line-height:1.1}
+.stat span{color:var(--mute);font-size:14px}
+.welcome{position:relative;overflow:hidden;border-radius:22px;padding:28px;margin-bottom:20px;background:linear-gradient(120deg,rgba(255,106,26,.35),rgba(216,59,208,.3) 50%,rgba(106,60,255,.35));border:1px solid var(--line)}
+.welcome h3{margin:0 0 6px;font-size:22px}.welcome p{margin:0 0 16px;color:#f0e6f2}
+
+/* list */
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px 10px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.row.off{opacity:.55}
+.thumb{width:64px;height:64px;border-radius:12px;background:var(--panel2) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:11px;overflow:hidden}
+.row h4{margin:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:11.5px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--mute);white-space:nowrap}
+.tag.live{background:rgba(25,194,107,.18);color:#7ff0b4}.tag.draft{background:rgba(255,194,26,.15);color:#ffd877}
+.acts{display:flex;gap:6px;align-items:center}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:18px}
+
+/* switch */
+.sw{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;min-height:36px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw span{width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;transition:.2s;flex:none}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:after{transform:translateX(18px)}
+.sw input:focus-visible+span{outline:2px solid #ffc21a;outline-offset:2px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:50}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);z-index:51;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;animation:slide .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.dhead{display:flex;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.dhead h3{margin:0;font-size:19px;margin-right:auto}
+.dbody{padding:22px;overflow-y:auto;flex:1}
+.dfoot{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 22px}
+
+/* image field */
+.img-f{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.img-prev{width:96px;height:96px;border-radius:14px;background:var(--panel2) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);font-size:11px;text-align:center;overflow:hidden}
+.img-prev video{width:100%;height:100%;object-fit:cover}
+.img-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.up{position:relative;overflow:hidden}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.swatches button{width:38px;height:38px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.swatches button.on{border-color:#fff}
+.colors{display:flex;gap:16px}
+.colors input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:3px;cursor:pointer}
+
+/* list (chips) field */
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);min-height:48px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:99px;background:rgba(255,255,255,.1);font-size:14px}
+.chip button{border:0;background:none;cursor:pointer;color:var(--mute);width:24px;height:24px;border-radius:50%}
+.chip button:hover{background:rgba(255,255,255,.15);color:#fff}
+.chips input{flex:1;min-width:120px;border:0;background:none;min-height:32px;padding:0 6px;font-size:15px}
+.chips input:focus{outline:none}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6)}
+.modal .box{width:min(400px,100%);padding:26px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.modal h3{margin:0 0 8px}.modal p{margin:0 0 20px;color:var(--mute)}
+.modal .acts{justify-content:flex-end}
+#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;display:grid;gap:8px;width:min(420px,calc(100% - 32px))}
+.toast{padding:12px 16px;border-radius:14px;background:#241632;border:1px solid var(--line);box-shadow:0 20px 40px -10px #000;animation:slide .25s ease;font-size:14px}
+.toast.ok{border-color:rgba(25,194,107,.5)}.toast.bad{border-color:rgba(255,77,109,.6)}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(1turn)}}
+.loading{display:grid;place-items:center;min-height:100vh}
+
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}
+ aside{position:fixed;z-index:40;left:0;width:270px;transform:translateX(-100%);transition:transform .3s}
+ aside.open{transform:none;box-shadow:20px 0 60px #000}
+ .mtoggle{display:inline-flex}
+ .grid2{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ .row{grid-template-columns:52px minmax(0,1fr)}.thumb{width:52px;height:52px}
+ .row .acts{grid-column:1/-1;justify-content:flex-end}
+ .img-f{grid-template-columns:72px minmax(0,1fr)}.img-prev{width:72px;height:72px}
+}
+</style>
+</head>
+<body>
+<div class="loading" id="boot"><div class="spin"></div></div>
+
+<!-- Login -->
+<section class="login" id="loginView" hidden>
+ <form class="lcard" id="loginForm" novalidate>
+  <h1><span class="gt">Adithi</span> admin</h1>
+  <p>Sign in to manage the portfolio.</p>
+  <div class="f"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
+  <div class="f"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+  <div class="err" id="loginErr" role="alert"></div>
+  <button class="btn pri" style="width:100%" id="loginBtn">Sign in</button>
+  <p style="margin:18px 0 0;text-align:center"><button type="button" class="linkbtn" id="forgotBtn">Forgot password?</button></p>
+ </form>
+ <form class="lcard" id="resetForm" novalidate hidden>
+  <h1>Set a new password</h1>
+  <p>Choose a new password for your admin account.</p>
+  <div class="f"><label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>
+  <div class="err" id="resetErr" role="alert"></div>
+  <button class="btn pri" style="width:100%">Save password</button>
+ </form>
+</section>
+
+<!-- App -->
+<div class="app" id="appView" hidden>
+ <aside id="side">
+  <div class="brand"><i>A</i>Portfolio admin</div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot">
+   <a class="btn sm" href="index.html" target="_blank" rel="noopener">View live site ↗</a>
+   <span id="who"></span>
+   <button class="btn sm" id="logout">Sign out</button>
+  </div>
+ </aside>
+ <main id="main"></main>
+</div>
+
+<div id="overlay"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=window.SITE_CONFIG||{};
+if(!window.supabase||!C.supabaseUrl){document.body.innerHTML='<p style="padding:40px">Could not load Supabase. Check your internet connection and config.js.</p>';throw new Error('no supabase')}
+const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey);
+const BUCKET='media';
+
+/* ---------- content model ---------- */
+const GRADS=['linear-gradient(150deg,#ffc21a,#ff6a1a 45%,#ff2d55)','linear-gradient(150deg,#ff2d55,#d83bd0 50%,#6a3cff)','linear-gradient(150deg,#6a3cff,#2f5bff 50%,#0bb3d9)','linear-gradient(150deg,#d83bd0,#ff6a1a 55%,#ffc21a)','linear-gradient(160deg,#ff6a1a,#ff2d55)','linear-gradient(160deg,#2f5bff,#6a3cff 60%,#d83bd0)'];
+const SETTINGS={
+ hero:{title:'Hero banner',desc:'The first screen visitors see.',fields:[
+  ['first_name','First line of name'],['last_name','Second line of name (shown in italics)'],['short_name','Short name','Used in the logo, captions and labels.'],
+  ['eyebrow','Small tag above the name'],['roles','Role pills','list','Press Enter after each one.'],['hero_lede','Intro sentence','textarea'],
+  ['hero_image','Hero photo','image','A photo with a transparent or plain background works best.'],['chip_streaming','“Streaming now” chip','text','Leave empty to hide.'],
+  ['chip_filming','“Now filming” chip','text','Leave empty to hide.'],['marquee','Scrolling words strip','list']]},
+ about:{title:'About & profile',desc:'Bio, big photo and quick facts.',fields:[
+  ['about_text','About text','textarea','Wrap words in *stars* to colour them, e.g. *acting*.'],['about_image','Wide photo under the bio','image'],
+  ['about_caption','Photo caption'],['dob','Date of birth','date','Age on the site updates automatically.'],['location','Location'],['profession','Profession'],
+  ['interests','Interests','list']]},
+ social:{title:'Instagram & YouTube',desc:'Links and the Instagram-style phone preview.',fields:[
+  ['instagram_url','Instagram profile link','url'],['instagram_handle','Instagram username','text','Without the @.'],['instagram_bio','Bio shown in the phone preview','textarea'],
+  ['instagram_avatar','Profile picture in the phone preview','image'],['youtube_url','YouTube channel link','url'],['youtube_handle','YouTube handle','text','Without the @.']]},
+ casting:{title:'Casting & contact',desc:'The closing call-to-action and contact details.',fields:[
+  ['casting_title','Headline','text','Wrap words in *stars* to show them in italics.'],['casting_text','Text','textarea'],['opportunities','Opportunity pills','list'],
+  ['managed_by','Managed by'],['based_in','Based in'],['languages','Languages of work'],['phone','Phone / WhatsApp','tel','Shown publicly once filled in.'],['email','Email','email','Shown publicly once filled in.']]}
+};
+const TABLES={
+ projects:{title:'Movies & web',one:'project',desc:'Stacking cards in the “Movies & web projects” section.',
+  fields:[['title','Title','text',null,true],['title_line1','Poster line 1','text','Shown on the poster when there is no image.'],['title_line2','Poster line 2 (italic)'],
+   ['platform','Platform','text','e.g. ZEE5, ETV Win, Feature'],['status','Status','select',[['in_progress','In progress'],['streaming','Streaming'],['released','Released']]],
+   ['note','Short note','textarea'],['image_url','Poster','image'],['gradient','Card colour (when no poster)','gradient'],['published','Show on site','bool']],
+  sub:r=>[r.platform,{streaming:'Streaming',in_progress:'In progress',released:'Released'}[r.status]]},
+ credits:{title:'Serials & ads',one:'credit',desc:'Cards in the sideways-scrolling “Serials & commercials” reel.',
+  fields:[['category','Type','select',[['serial','Television serial'],['commercial','Commercial'],['other','Other']]],['title','Title','text',null,true],
+   ['description','Short description'],['image_url','Poster / still','image'],['art','Icon (when no image)','select',[['tv','TV'],['gem','Jewel'],['home','House']]],
+   ['gradient','Card colour (when no image)','gradient'],['published','Show on site','bool']],
+  sub:r=>[{serial:'Television serial',commercial:'Commercial',other:'Other'}[r.category]]},
+ media:{title:'Gallery & reels',one:'photo or reel',desc:'Photos and reels. Choose where each one appears.',
+  fields:[['type','Type','select',[['still','Photo'],['reel','Reel / video']]],['image_url','Photo (or reel cover)','image'],
+   ['video_url','Reel video file','video','Optional: an MP4 that plays in the gallery.'],['link_url','Instagram reel link','url','Optional: opens on Instagram.'],
+   ['caption','Caption'],['places','Show in','checks',[['in_gallery','Curved gallery'],['in_expressions','Expressions strip (first 4)'],['in_instagram','Instagram phone grid']]],
+   ['published','Show on site','bool']],
+  sub:r=>[r.type==='reel'?'Reel':'Photo',r.in_gallery&&'Gallery',r.in_expressions&&'Expressions',r.in_instagram&&'Instagram']},
+ skills:{title:'Skills',one:'skill',desc:'Cards in the “Skills & interests” section.',
+  fields:[['title','Title','text',null,true],['description','Description','textarea'],['colors','Orb colours','colors'],['published','Show on site','bool']],
+  sub:r=>[]},
+ highlights:{title:'Instagram highlights',one:'highlight',desc:'Round story highlights in the phone preview.',
+  fields:[['label','Label','text',null,true],['image_url','Image','image'],['published','Show on site','bool']],
+  sub:r=>[]}
+};
+const NAV=[['overview','Overview'],['g','Page content'],['hero','Hero banner'],['about','About & profile'],['social','Instagram & YouTube'],['casting','Casting & contact'],
+ ['g','Collections'],['projects','Movies & web'],['credits','Serials & ads'],['media','Gallery & reels'],['skills','Skills'],['highlights','Instagram highlights']];
+
+/* ---------- helpers ---------- */
+function toast(msg,kind='ok'){const t=document.createElement('div');t.className='toast '+kind;t.textContent=msg;$('#toasts').append(t);setTimeout(()=>t.remove(),kind==='bad'?6000:3000)}
+function ask(title,text,okLabel='Delete'){return new Promise(res=>{
+ const o=$('#overlay');o.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts"><button class="btn" data-a="0">Cancel</button><button class="btn pri" data-a="1">${esc(okLabel)}</button></div></div></div>`;
+ o.querySelector('[data-a="1"]').focus();
+ o.onclick=e=>{const a=e.target.dataset.a;if(a===undefined&&!e.target.classList.contains('modal'))return;o.innerHTML='';o.onclick=null;res(a==='1')};
+})}
+const imgSrc=v=>{v=String(v||'');return /^(https?:\/\/|img\/|media\/)/.test(v)?v:''};
+async function upload(file,folder){
+ const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+ const {error}=await sb.storage.from(BUCKET).upload(path,file,{cacheControl:'31536000',upsert:false,contentType:file.type});
+ if(error)throw error;
+ return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/* ---------- field widgets ---------- */
+function fieldHTML(f,val,row){
+ const [key,label,type='text',opt,req]=f;const id='f_'+key;
+ const hint=typeof opt==='string'?`<span class="hint">${esc(opt)}</span>`:'';
+ if(type==='textarea')return `<div class="f full"><label for="${id}">${esc(label)}</label><textarea id="${id}" data-k="${key}">${esc(val)}</textarea>${hint}</div>`;
+ if(type==='select')return `<div class="f"><label for="${id}">${esc(label)}</label><select id="${id}" data-k="${key}">${opt.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
+ if(type==='bool')return `<div class="f full"><label class="sw"><input type="checkbox" data-k="${key}" data-type="bool"${val!==false?' checked':''}><span></span>${esc(label)}</label></div>`;
+ if(type==='checks')return `<div class="f full"><label>${esc(label)}</label><div class="checks">${opt.map(([k,l])=>`<label class="sw"><input type="checkbox" data-k="${k}" data-type="bool"${row&&row[k]?' checked':''}><span></span>${esc(l)}</label>`).join('')}</div></div>`;
+ if(type==='colors')return `<div class="f full"><label>${esc(label)}</label><div class="colors"><label class="sw" style="gap:8px"><input type="color" data-k="color_from" value="${esc(row?.color_from||'#ffc21a')}" style="position:static;opacity:1;width:56px;height:44px">From</label><label class="sw" style="gap:8px"><input type="color" data-k="color_to" value="${esc(row?.color_to||'#ff6a1a')}" style="position:static;opacity:1;width:56px;height:44px">To</label></div></div>`;
+ if(type==='gradient')return `<div class="f full"><label for="${id}">${esc(label)}</label><div class="swatches">${GRADS.map(g=>`<button type="button" data-grad="${esc(g)}" style="background:${g}" class="${g===val?'on':''}" aria-label="Pick colour"></button>`).join('')}</div><input id="${id}" type="text" data-k="${key}" value="${esc(val||GRADS[0])}"></div>`;
+ if(type==='list'){const items=Array.isArray(val)?val:String(val||'').split(',').map(s=>s.trim()).filter(Boolean);
+  return `<div class="f full"><label for="${id}">${esc(label)}</label><div class="chips" data-k="${key}" data-type="list">${items.map(chip).join('')}<input id="${id}" type="text" placeholder="Add and press Enter"></div>${hint}</div>`}
+ if(type==='image'||type==='video'){const isV=type==='video';const src=imgSrc(val);
+  return `<div class="f full"><label for="${id}">${esc(label)}</label><div class="img-f"><div class="img-prev" data-prev="${key}">${src?(isV?`<video src="${esc(src)}" muted></video>`:''):'No file'}</div>
+   <div><input id="${id}" type="text" data-k="${key}" data-media="${type}" value="${esc(val)}" placeholder="${isV?'Video URL':'Image URL'}">
+   <div class="img-btns"><label class="btn sm up">Upload ${isV?'video':'image'}<input type="file" accept="${isV?'video/mp4,video/webm,video/quicktime':'image/*'}" data-upload="${key}"></label><button type="button" class="btn sm" data-clear="${key}">Remove</button></div>${hint}</div></div></div>`}
+ const t={url:'url',email:'email',tel:'tel',date:'date'}[type]||'text';
+ return `<div class="f${type==='url'?' full':''}"><label for="${id}">${esc(label)}${req?' *':''}</label><input id="${id}" type="${t}" data-k="${key}" value="${esc(val)}"${req?' required':''}>${hint}</div>`;
+}
+const chip=v=>`<span class="chip" data-v="${esc(v)}">${esc(v)}<button type="button" aria-label="Remove ${esc(v)}">✕</button></span>`;
+
+function wireFields(root,folder){
+ root.querySelectorAll('[data-prev]').forEach(p=>{const inp=root.querySelector(`[data-k="${p.dataset.prev}"]`);const s=imgSrc(inp.value);if(s&&inp.dataset.media==='image')p.style.backgroundImage=`url("${s}")`,p.textContent=''});
+ root.addEventListener('input',e=>{const k=e.target.dataset.k,m=e.target.dataset.media;if(!m)return;setPreview(root,k,e.target.value,m)});
+ root.addEventListener('click',e=>{
+  const g=e.target.closest('[data-grad]');if(g){const inp=g.closest('.f').querySelector('input');inp.value=g.dataset.grad;g.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===g))}
+  const c=e.target.closest('[data-clear]');if(c){const inp=root.querySelector(`[data-k="${c.dataset.clear}"]`);inp.value='';setPreview(root,c.dataset.clear,'',inp.dataset.media)}
+  const x=e.target.closest('.chip button');if(x)x.parentNode.remove();
+ });
+ root.addEventListener('keydown',e=>{
+  if(e.target.closest('.chips')&&e.target.tagName==='INPUT'){
+   if((e.key==='Enter'||e.key===',')&&e.target.value.trim()){e.preventDefault();e.target.insertAdjacentHTML('beforebegin',chip(e.target.value.trim()));e.target.value=''}
+   else if(e.key==='Backspace'&&!e.target.value){const prev=e.target.previousElementSibling;if(prev)prev.remove()}
+  }
+ });
+ root.addEventListener('change',async e=>{
+  const k=e.target.dataset.upload;if(!k||!e.target.files[0])return;
+  const file=e.target.files[0],lbl=e.target.parentNode,inp=root.querySelector(`[data-k="${k}"]`);
+  if(file.size>50*1024*1024){toast('That file is over 50 MB. Please use a smaller file.','bad');return}
+  const old=lbl.firstChild.textContent;lbl.firstChild.textContent='Uploading…';
+  try{const u=await upload(file,folder);inp.value=u;setPreview(root,k,u,inp.dataset.media);toast('Uploaded. Remember to save.')}
+  catch(err){toast('Upload failed: '+err.message,'bad')}
+  finally{lbl.firstChild.textContent=old;e.target.value=''}
+ });
+}
+function setPreview(root,k,v,m){const p=root.querySelector(`[data-prev="${k}"]`);if(!p)return;const s=imgSrc(v);
+ p.style.backgroundImage='';p.innerHTML='';
+ if(!s){p.textContent='No file';return}
+ if(m==='video')p.innerHTML=`<video src="${esc(s)}" muted></video>`;else p.style.backgroundImage=`url("${s}")`;}
+function readFields(root){
+ const out={};
+ root.querySelectorAll('[data-k]').forEach(el=>{
+  const k=el.dataset.k;
+  if(el.dataset.type==='list')out[k]=[...el.querySelectorAll('.chip')].map(c=>c.dataset.v).concat(el.querySelector('input').value.trim()?[el.querySelector('input').value.trim()]:[]);
+  else if(el.dataset.type==='bool')out[k]=el.checked;
+  else if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT')out[k]=el.value.trim();
+ });
+ return out;
+}
+
+/* ---------- state + routing ---------- */
+let settings={},counts={},session=null;
+const main=$('#main');
+function drawNav(cur){
+ $('#nav').innerHTML=NAV.map(([k,l])=>k==='g'?`<div class="navg">${l}</div>`:`<a href="#${k}" class="${k===cur?'on':''}">${l}${counts[k]!=null?`<span class="ct">${counts[k]}</span>`:''}</a>`).join('');
+}
+async function refreshCounts(){
+ const r=await Promise.all(Object.keys(TABLES).map(t=>sb.from(t).select('id',{count:'exact',head:true})));
+ Object.keys(TABLES).forEach((t,i)=>counts[t]=r[i].count??0);
+}
+function route(){
+ const v=(location.hash||'#overview').slice(1);
+ $('#side').classList.remove('open');
+ drawNav(v);
+ if(SETTINGS[v])return viewSettings(v);
+ if(TABLES[v])return viewTable(v);
+ return viewOverview();
+}
+addEventListener('hashchange',()=>{if(session)route()});
+const topbar=(title,desc,extra='')=>`<div class="top"><button class="btn icon mtoggle" id="mt" aria-label="Menu">☰</button><h2>${title}</h2>${extra}<p>${esc(desc)}</p></div>`;
+main.addEventListener('click',e=>{if(e.target.closest('#mt'))$('#side').classList.toggle('open')});
+
+/* ---------- overview ---------- */
+function viewOverview(){
+ const n=settings.short_name||'Adithi';
+ main.innerHTML=topbar('Overview','Everything on the public site is managed from here.')+
+ `<div class="welcome"><h3>Hello! Ready to update ${esc(n)}'s portfolio?</h3><p>Changes you save appear on the live site straight away — just refresh it.</p><a class="btn pri" href="index.html" target="_blank" rel="noopener">Open the live site ↗</a></div>
+ <div class="stats">${Object.entries(TABLES).map(([k,t])=>`<a class="stat" href="#${k}"><b>${counts[k]??'–'}</b><span>${esc(t.title)}</span></a>`).join('')}</div>
+ <div class="panel"><h3 style="margin:0 0 10px">Quick edits</h3><div style="display:flex;flex-wrap:wrap;gap:10px">${Object.entries(SETTINGS).map(([k,s])=>`<a class="btn" href="#${k}">${esc(s.title)}</a>`).join('')}<a class="btn" href="#media">Add photos or reels</a></div>
+ ${!settings.phone&&!settings.email?`<p style="margin:16px 0 0;color:#ffd877">Tip: casting phone and email are still empty — add them under <a href="#casting">Casting & contact</a>.</p>`:''}</div>`;
+}
+
+/* ---------- settings forms ---------- */
+function viewSettings(k){
+ const S=SETTINGS[k];
+ main.innerHTML=topbar(S.title,S.desc)+`<form class="panel" id="sf" novalidate><div class="grid2">${S.fields.map(f=>fieldHTML(f,settings[f[0]])).join('')}</div>
+ <div class="savebar"><button class="btn pri" id="saveS">Save changes</button></div></form>`;
+ const form=$('#sf');wireFields(form,'settings');
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#saveS');b.disabled=true;b.textContent='Saving…';
+  const vals=readFields(form);
+  const {data:cur,error:e1}=await sb.from('site_settings').select('data').eq('id',1).maybeSingle();
+  if(e1){toast(e1.message,'bad');b.disabled=false;b.textContent='Save changes';return}
+  const next={...(cur?.data||{}),...vals};
+  const {error}=await sb.from('site_settings').upsert({id:1,data:next,updated_at:new Date().toISOString()});
+  b.disabled=false;b.textContent='Save changes';
+  if(error)return toast('Could not save: '+error.message,'bad');
+  settings=next;toast('Saved. Refresh the live site to see it.');
+ });
+}
+
+/* ---------- collections ---------- */
+let rows=[];
+async function viewTable(t){
+ const T=TABLES[t];
+ main.innerHTML=topbar(T.title,T.desc,`<button class="btn pri" id="addBtn">+ Add ${esc(T.one)}</button>`)+`<div class="rows" id="rows"><div class="empty"><div class="spin" style="margin:auto"></div></div></div>`;
+ $('#addBtn').onclick=()=>openEditor(t,null);
+ const {data,error}=await sb.from(t).select('*').order('sort').order('id');
+ if(error){$('#rows').innerHTML=`<div class="empty">Could not load: ${esc(error.message)}</div>`;return}
+ rows=data;counts[t]=data.length;drawNav(t);drawRows(t);
+}
+function drawRows(t){
+ const T=TABLES[t],box=$('#rows');
+ if(!rows.length){box.innerHTML=`<div class="empty">Nothing here yet. Use “Add ${esc(T.one)}” to create the first one.</div>`;return}
+ box.innerHTML=rows.map((r,i)=>{
+  const img=imgSrc(r.image_url),name=r.title||r.caption||r.label||'(untitled)';
+  const thumb=t==='skills'?`<div class="thumb" style="background:radial-gradient(circle at 35% 30%,#fff5,${esc(r.color_from)} 40%,${esc(r.color_to)})"></div>`
+   :`<div class="thumb" style="${img?`background-image:url('${esc(img)}')`:`background:${esc(r.gradient||'var(--panel2)')}`}">${img||r.gradient?'':'No image'}</div>`;
+  return `<div class="row${r.published?'':' off'}" data-i="${i}">${thumb}
+   <div><h4>${esc(name)}</h4><div class="sub"><span class="tag ${r.published?'live':'draft'}">${r.published?'Live':'Hidden'}</span>${T.sub(r).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div></div>
+   <div class="acts"><button class="btn sm icon" data-act="up" aria-label="Move up"${i===0?' disabled':''}>↑</button><button class="btn sm icon" data-act="down" aria-label="Move down"${i===rows.length-1?' disabled':''}>↓</button>
+   <button class="btn sm" data-act="toggle">${r.published?'Hide':'Show'}</button><button class="btn sm" data-act="edit">Edit</button><button class="btn sm icon danger" data-act="del" aria-label="Delete">🗑</button></div></div>`}).join('');
+ box.onclick=async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const i=+b.closest('.row').dataset.i,r=rows[i],a=b.dataset.act;
+  if(a==='edit')return openEditor(t,r);
+  if(a==='toggle'){const {error}=await sb.from(t).update({published:!r.published}).eq('id',r.id);if(error)return toast(error.message,'bad');r.published=!r.published;drawRows(t);toast(r.published?'Now showing on the site.':'Hidden from the site.');return}
+  if(a==='del'){if(!await ask(`Delete “${r.title||r.caption||r.label||'this item'}”?`,'This removes it from the site for good.'))return;
+   const {error}=await sb.from(t).delete().eq('id',r.id);if(error)return toast(error.message,'bad');rows.splice(i,1);counts[t]=rows.length;drawNav(t);drawRows(t);toast('Deleted.');return}
+  if(a==='up'||a==='down'){const j=a==='up'?i-1:i+1;if(j<0||j>=rows.length)return;
+   [rows[i],rows[j]]=[rows[j],rows[i]];rows.forEach((x,n)=>x.sort=n+1);drawRows(t);
+   const res=await Promise.all([rows[i],rows[j]].map(x=>sb.from(t).update({sort:x.sort}).eq('id',x.id)));
+   const bad=res.find(x=>x.error);if(bad)toast(bad.error.message,'bad');
+   else{const others=rows.filter((x,n)=>n!==i&&n!==j);await Promise.all(others.map(x=>sb.from(t).update({sort:x.sort}).eq('id',x.id)))}}
+ };
+}
+function openEditor(t,r){
+ const T=TABLES[t],isNew=!r;
+ const o=$('#overlay');
+ o.innerHTML=`<div class="scrim" data-close></div><form class="drawer" role="dialog" aria-modal="true" aria-label="${isNew?'Add':'Edit'} ${esc(T.one)}" novalidate>
+  <div class="dhead"><h3>${isNew?'Add':'Edit'} ${esc(T.one)}</h3><button type="button" class="btn icon" data-close aria-label="Close">✕</button></div>
+  <div class="dbody">${T.fields.map(f=>fieldHTML(f,r?r[f[0]]:(f[2]==='bool'?true:(f[2]==='select'?f[3][0][0]:'')),r||{in_gallery:true})).join('')}<div class="err" id="dErr" role="alert"></div></div>
+  <div class="dfoot"><button type="button" class="btn" data-close>Cancel</button><button class="btn pri" id="dSave">${isNew?'Add':'Save'}</button></div></form>`;
+ const form=o.querySelector('form');wireFields(form,t);
+ const first=form.querySelector('input[type=text],select');if(first)first.focus();
+ const close=()=>{o.innerHTML='';removeEventListener('keydown',onKey)};
+ const onKey=e=>{if(e.key==='Escape')close()};addEventListener('keydown',onKey);
+ o.querySelectorAll('[data-close]').forEach(el=>el.onclick=close);
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const vals=readFields(form);
+  const req=T.fields.find(f=>f[4]&&!vals[f[0]]);
+  if(req){$('#dErr').textContent=`Please fill in “${req[1]}”.`;form.querySelector(`[data-k="${req[0]}"]`).focus();return}
+  for(const k in vals)if(vals[k]==='')vals[k]=null;
+  const b=$('#dSave');b.disabled=true;b.textContent='Saving…';
+  let res;
+  if(isNew){vals.sort=(rows.reduce((m,x)=>Math.max(m,x.sort||0),0))+1;res=await sb.from(t).insert(vals).select().single()}
+  else res=await sb.from(t).update(vals).eq('id',r.id).select().single();
+  b.disabled=false;b.textContent=isNew?'Add':'Save';
+  if(res.error){$('#dErr').textContent='Could not save: '+res.error.message;return}
+  if(isNew)rows.push(res.data);else rows[rows.indexOf(r)]=res.data;
+  counts[t]=rows.length;drawNav(t);drawRows(t);close();toast(isNew?'Added.':'Saved.');
+ });
+}
+
+/* ---------- auth ---------- */
+async function enter(s){
+ session=s;
+ const {data:adm,error}=await sb.from('admins').select('user_id').eq('user_id',s.user.id).maybeSingle();
+ if(error||!adm){await sb.auth.signOut();session=null;showLogin('This account is not an admin. Ask the site owner to add it.');return}
+ const {data:st}=await sb.from('site_settings').select('data').eq('id',1).maybeSingle();
+ settings=st?.data||{};
+ await refreshCounts();
+ $('#who').textContent=s.user.email;
+ $('#boot').hidden=true;$('#loginView').hidden=true;$('#appView').hidden=false;
+ route();
+}
+function showLogin(msg=''){
+ $('#boot').hidden=true;$('#appView').hidden=true;$('#loginView').hidden=false;
+ $('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#loginErr').textContent=msg;
+}
+$('#loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const em=$('#em').value.trim(),pw=$('#pw').value;
+ if(!em||!pw){$('#loginErr').textContent='Enter your email and password.';return}
+ const b=$('#loginBtn');b.disabled=true;b.textContent='Signing in…';$('#loginErr').textContent='';
+ const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
+ b.disabled=false;b.textContent='Sign in';
+ if(error){$('#loginErr').textContent=error.message==='Invalid login credentials'?'That email and password don’t match.':error.message;return}
+ enter(data.session);
+});
+$('#forgotBtn').onclick=async()=>{
+ const em=$('#em').value.trim();
+ if(!em){$('#loginErr').textContent='Type your email above first, then tap “Forgot password?”.';return}
+ const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
+ $('#loginErr').textContent=error?error.message:'If that email is an admin, a reset link is on its way.';
+};
+$('#resetForm').addEventListener('submit',async e=>{
+ e.preventDefault();const pw=$('#npw').value;
+ if(pw.length<8){$('#resetErr').textContent='Use at least 8 characters.';return}
+ const {data,error}=await sb.auth.updateUser({password:pw});
+ if(error){$('#resetErr').textContent=error.message;return}
+ toast('Password updated.');history.replaceState(null,'',location.pathname);enter((await sb.auth.getSession()).data.session);
+});
+$('#logout').onclick=async()=>{await sb.auth.signOut();session=null;location.hash='';showLogin()};
+sb.auth.onAuthStateChange((ev,s)=>{
+ if(ev==='PASSWORD_RECOVERY'){$('#boot').hidden=true;$('#appView').hidden=true;$('#loginView').hidden=false;$('#loginForm').hidden=true;$('#resetForm').hidden=false}
+ if(ev==='SIGNED_OUT'&&session){session=null;showLogin('You have been signed out.')}
+});
+sb.auth.getSession().then(({data})=>{if(location.hash.includes('type=recovery'))return;data.session?enter(data.session):showLogin()});
+}
+</script>
+</body>
+</html>
