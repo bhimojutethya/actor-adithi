@@ -219,6 +219,9 @@ const SETTINGS={
  social:{title:'Instagram & YouTube',desc:'Links and the Instagram-style phone preview.',fields:[
   ['instagram_url','Instagram profile link','url'],['instagram_handle','Instagram username','text','Without the @.'],['instagram_bio','Bio shown in the phone preview','textarea'],
   ['instagram_avatar','Profile picture in the phone preview','image'],['youtube_url','YouTube channel link','url'],['youtube_handle','YouTube handle','text','Without the @.']]},
+ whatsapp:{title:'WhatsApp chat',desc:'The chat button in the corner of the site. Visitors answer a few quick questions, then their message opens in WhatsApp.',fields:[
+  ['whatsapp_number','WhatsApp number','tel','With country code, e.g. 91 98765 43210. Leave empty to hide the chat button.'],['whatsapp_name','Name shown in the chat header'],
+  ['whatsapp_status','Status line','text','e.g. Usually replies within a few hours'],['whatsapp_greeting','First message from the chat','textarea'],['whatsapp_tip','Pop-up hint next to the button','text','Appears once per visit after 12 seconds. Leave empty to turn off.']]},
  casting:{title:'Casting & contact',desc:'The closing call-to-action and contact details.',fields:[
   ['casting_title','Headline','text','Wrap words in *stars* to show them in italics.'],['casting_text','Text','textarea'],['opportunities','Opportunity pills','list'],
   ['managed_by','Managed by'],['based_in','Based in'],['languages','Languages of work'],['phone','Phone / WhatsApp','tel','Shown publicly once filled in.'],['email','Email','email','Shown publicly once filled in.']]}
@@ -247,7 +250,7 @@ const TABLES={
   fields:[['label','Label','text',null,true],['image_url','Image','image'],['published','Show on site','bool']],
   sub:r=>[]}
 };
-const NAV=[['overview','Overview'],['g','Page content'],['hero','Hero banner'],['about','About & profile'],['social','Instagram & YouTube'],['casting','Casting & contact'],
+const NAV=[['overview','Overview'],['g','Page content'],['hero','Hero banner'],['about','About & profile'],['social','Instagram & YouTube'],['casting','Casting & contact'],['whatsapp','WhatsApp chat'],
  ['g','Collections'],['projects','Movies & web'],['credits','Serials & ads'],['media','Gallery & reels'],['skills','Skills'],['highlights','Instagram highlights']];
 
 /* ---------- helpers ---------- */
